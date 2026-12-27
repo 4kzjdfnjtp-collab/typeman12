@@ -98,6 +98,15 @@ int runBindingsTests()
     CHECK_EQ(b.keyIDFor(Region::Europe, Qt::Key_Up), 0x52);
     CHECK_EQ(b.keyIDFor(Region::Europe, Qt::Key_F13), 0);
 
+    // macOS sends the arrows with KeypadModifier; bindings match with or without it
+    CHECK_EQ(b.keyIDFor(Region::Japan, (int)Qt::Key_Right | (int)Qt::KeypadModifier), 0x4F);
+    CHECK_EQ(b.keyIDFor(Region::Japan, (int)Qt::Key_Left | (int)Qt::KeypadModifier), 0x50);
+    CHECK_EQ(b.keyIDFor(Region::Japan, (int)Qt::Key_Down | (int)Qt::KeypadModifier), 0x51);
+    CHECK_EQ(b.keyIDFor(Region::Japan, (int)Qt::Key_Up | (int)Qt::KeypadModifier), 0x52);
+    b.setBinding(Region::Japan, 0x52, (int)Qt::Key_Up | (int)Qt::KeypadModifier);
+    CHECK_EQ(b.keyIDFor(Region::Japan, Qt::Key_Up), 0x52);
+    b.resetRegion(Region::Japan);
+
     // right-hand modifiers carry bit 31 as part of the key code
     CHECK_EQ(b.keyIDFor(Region::Europe, (int)(Qt::Key_Shift | (1<<31))), 0x71);
 

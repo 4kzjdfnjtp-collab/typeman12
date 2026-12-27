@@ -66,6 +66,12 @@ public:
     /// for them varies by platform, and plain accent characters to dead keys.
     [[nodiscard]] static int normaliseHostKey(int key)
     {
+        // macOS reports the arrow keys as part of the keypad
+        int bare = key & ~(int)Qt::KeypadModifier;
+        if (bare == Qt::Key_Left || bare == Qt::Key_Up ||
+            bare == Qt::Key_Right || bare == Qt::Key_Down)
+            return bare;
+
         // some setups report the plain accent character instead of the dead key
         if (key == 0xB4) return Qt::Key_Dead_Acute;
         if (key == 0xA8) return Qt::Key_Dead_Diaeresis;
